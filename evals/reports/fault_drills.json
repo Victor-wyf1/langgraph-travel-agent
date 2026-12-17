@@ -1,0 +1,77 @@
+{
+  "timestamp": "2026-12-18T06:39:43.430376+08:00",
+  "all_passed": true,
+  "passed_count": 4,
+  "total_count": 4,
+  "drills": [
+    {
+      "id": "DRILL-01",
+      "name": "回执丢失与进程崩溃重启幂等对账恢复",
+      "passed": true,
+      "recovery_ms": 4.4,
+      "evidence": {
+        "before_recovery_orders": {
+          "ticket": "confirmed",
+          "meal": "confirmed",
+          "hotel": "pending"
+        },
+        "after_recovery_status": "complete",
+        "hotel_supplier_creates": 1,
+        "hotel_supplier_inquires": 1,
+        "three_way_counts": {
+          "supplier_orders": 3,
+          "local_confirmed": 3,
+          "calendar_events": 3
+        }
+      }
+    },
+    {
+      "id": "DRILL-02",
+      "name": "规划中途改人数丢弃延迟旧结果并拦截旧版确认回放",
+      "passed": true,
+      "recovery_ms": 63.03,
+      "evidence": {
+        "active_version": 2,
+        "stale_v1_quote_leaked": false,
+        "old_v1_confirm_http_status": 409,
+        "supplier_creates_from_stale_confirm": 0,
+        "orders_created": 0,
+        "rejected_audit_events": 1
+      }
+    },
+    {
+      "id": "DRILL-03",
+      "name": "订单提交后日历同步失败与幂等双次重放清零积压",
+      "passed": true,
+      "recovery_ms": 2.21,
+      "evidence": {
+        "missing_calendar_before": 3,
+        "after_first_replay_events": 3,
+        "after_second_replay_events": 3,
+        "missing_calendar_after": 0
+      }
+    },
+    {
+      "id": "DRILL-04",
+      "name": "8 并发争抢最后 2 间家庭房库存（零超卖原子锁演练）",
+      "passed": true,
+      "recovery_ms": 49.09,
+      "evidence": {
+        "http_status_distribution": [
+          200,
+          200,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "final_confirmed_rooms": 8,
+        "room_stock_ceiling": 8,
+        "oversold_rooms": 0,
+        "calendar_events": 8
+      }
+    }
+  ]
+}
