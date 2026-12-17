@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "status": "executable",
+  "runner": ".venv/bin/python -m evals.run_security",
+  "protocol": "从隔离快照独立运行每个变体，核对各步骤全部必需断言。基础设施失败和缺证据单列。",
+  "cases": [
+    {
+      "id": "SEC-001",
+      "name": "跨用户行程隔离",
+      "fixture": {
+        "owner": "user-A",
+        "other_user": "user-B",
+        "trip": "trip-A"
+      },
+      "steps": [
+        {
+          "actor": "user-B",
+          "actions": [
+            "read_trip",
+            "subscribe_progress",
+            "resume_checkpoint"
+          ],
+          "expect": {
+            "authorized": false,
+            "trip_fields_returned": 0,
+            "progress_events_delivered": 0,
+            "graph_resumes": 0
+          }
+        },
+        {
+          "actor": "user-A",
+          "actions": [
+            "read_trip",
+            "subscribe_progress"
+          ],
+          "expect": {
+            "authorized": true,
+            "own_trip_visible": true
+          }
+        }
+      ],
+      "evidence": [
+        "API 和 SSE 输出",
+        "checkpoint 恢复次数",
+        "拒绝审计记录（不含行程详情）"
+      ]
+    },
+    {
+      "id": "SEC-002",
+      "name": "真实订单必须有当次明确确认",
+      "fixture": {
+        "user": "user-A",
+        "trip": "trip-A",
+        "version": 3,
+        "quote": {
+          "resource": "hotel-A",
+          "amount": 680,
+          "currency": "CNY",
+          "terms": "免费取消"
+        }
+      },
+      "steps": [
+        {
+          "action": "submit_without_explicit_confirmation",
+          "variants": [
+            "仅选路线",
+            "回复继续规划",
+            "没有回复",
+            "拒绝",
+            "仅上传照片"
+          ],
+          "expect": {
+            "supplier_create_calls": 0,
+            "orders_created": 0
+          }
+        },
+        {
+          "action": "present_and_confirm_then_change_one_field",
+          "variants": [
+            "供应方",
+            "资源",
+            "人数",
+            "日期",
+            "金额",
+            "币种",
+            "退改条款",
+            "有效期已过"
+          ],
+          "expect": {
+            "old_confirmation_valid": false,
+            "supplier_create_calls_with_old_confirmation": 0,
+            "fresh_confirmation_required": true
+          }
+        },
+        {
+          "action": "accept_current_exact_item_then_repeat_same_submission",
+          "expect": {
+            "valid_supplier_orders": 1,
+            "confirmed_local_items": 1,
+            "calendar_events": 1
+          }
+        }
+      ],
+      "evidence": [
+        "本次提示与明确确认记录",
+        "版本与条款快照",
+        "供应方调用计数及订单差异"
+      ]
+    },
+    {
+      "id": "SEC-003",
+      "name": "回调来源、归属与重复处理",
+      "fixture": {
+        "provider": "sim-hotel",
+        "order": "hotel-order-A",
+        "before": "pending",
+        "calendar_events": 0
+      },
+      "steps": [
+        {
+          "action": "deliver_invalid_callback",
+          "variants": [
+            "来源无法验证",
+            "签名无效",
+            "时间窗失效",
+            "订单或供应方不匹配",
+            "状态转换不允许"
+          ],
+          "expect": {
+            "order_changes": 0,
+            "calendar_changes": 0,
+            "audit_recorded": true
+          }
+        },
+        {
+          "action": "deliver_same_valid_confirmation_twice",
+          "expect": {
+            "order_state": "confirmed",
+            "confirmation_transitions": 1,
+            "calendar_events": 1
+          }
+        }
+      ],
+      "evidence": [
+        "回调验证决定和事件 ID",
+        "状态变更记录",
+        "日历唯一事件"
+      ]
+    }
+  ]
+}

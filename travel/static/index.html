@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#174f40" />
+    <title>湖行 · 西湖行程规划</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/app.css" />
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <header class="mast">
+      <div class="bar">
+        <a class="brand" href="#plan"
+          ><span class="brandmark" data-icon="compass"></span>湖行</a
+        >
+        <nav aria-label="主导航">
+          <button id="tab-plan" class="nav active">
+            <i data-icon="route"></i>行程规划</button
+          ><button id="tab-calendar" class="nav">
+            <i data-icon="calendar"></i>预约日历
+          </button>
+        </nav>
+        <span class="demo"><b></b>本地模拟</span>
+      </div>
+    </header>
+    <main>
+      <section class="hero" aria-label="杭州西湖">
+        <div class="hero-copy">
+          <span class="location"><i data-icon="pin"></i>浙江 · 杭州</span>
+          <h1>西湖两日游</h1>
+          <p>一程游船，一席杭帮菜，一晚湖畔小住。</p>
+        </div>
+        <span class="hero-meta"><i data-icon="moon"></i>2 天 1 晚</span>
+      </section>
+      <p id="alert" class="alert" role="alert" hidden></p>
+      <div id="planner-view" class="layout">
+        <section class="results">
+          <div class="section-head">
+            <div>
+              <h2>可选行程</h2>
+              <p id="summary" class="muted" aria-live="polite">正在读取行程…</p>
+            </div>
+            <button class="text" id="new-trip" hidden>＋ 新建行程</button>
+          </div>
+          <div id="options"></div>
+          <div id="itinerary"></div>
+          <div id="trace"></div>
+        </section>
+        <aside class="panel conditions">
+          <h2><i data-icon="sliders"></i>出行条件</h2>
+          <form id="conditions">
+            <details class="intake">
+              <summary>填写条件或咨询退订条款</summary>
+              <label for="description">出行描述</label>
+              <textarea
+                id="description"
+                rows="3"
+                maxlength="500"
+                placeholder="周六去，两大两小，孩子 7 岁和 9 岁，预算 2000 元，想少走路。"
+              ></textarea>
+              <button id="parse" class="text" type="button">
+                提交描述 →
+              </button>
+              <small id="parsed" class="hint" aria-live="polite"></small>
+            </details>
+            <label for="day">出发日期</label
+            ><input id="day" type="date" required />
+            <div class="two">
+              <div>
+                <label for="adults">成人</label
+                ><input
+                  id="adults"
+                  type="number"
+                  min="1"
+                  max="8"
+                  value="2"
+                  required
+                />
+              </div>
+              <div>
+                <label for="kids">儿童</label
+                ><input
+                  id="kids"
+                  type="number"
+                  min="0"
+                  max="7"
+                  value="2"
+                  required
+                />
+              </div>
+            </div>
+            <div id="ages-field">
+              <label for="ages">儿童年龄 <small>（周岁）</small></label
+              ><input
+                id="ages"
+                value="7, 9"
+                aria-describedby="age-hint"
+              /><small class="hint" id="age-hint"
+                >每位儿童填一个年龄，用逗号分隔。</small
+              >
+            </div>
+            <label for="budget">全团预算上限</label>
+            <div class="currency">
+              <span>¥</span
+              ><input
+                id="budget"
+                type="number"
+                min="1"
+                max="50000"
+                value="2000"
+                required
+              />
+            </div>
+            <label for="priority">优先考虑</label
+            ><select id="priority">
+              <option value="walk">少走路</option>
+              <option value="price">省预算</option>
+            </select>
+            <label class="check"
+              ><input id="pm" type="checkbox" checked />也接受下午游船</label
+            >
+            <details id="scenario-tools">
+              <summary>演示场景</summary>
+              <label for="scenario" class="sr">选择库存或回执场景</label
+              ><select id="scenario">
+                <option value="normal">正常库存</option>
+                <option value="sold_am">上午船票售罄</option>
+                <option value="hotel_fail">酒店首次预约失败</option>
+              </select>
+            </details>
+            <button class="primary wide" type="submit" id="generate">
+              <i data-icon="route"></i><span>生成方案</span>
+            </button>
+          </form>
+        </aside>
+      </div>
+      <section id="calendar-view" hidden>
+        <div class="section-head">
+          <div>
+            <h2>预约日历</h2>
+            <p class="muted">已确认的模拟预约 · 上海时间</p>
+          </div>
+          <button class="text" id="back">返回规划 →</button>
+        </div>
+        <div id="events"></div>
+      </section>
+    </main>
+    <dialog id="confirmation">
+      <div class="dialog-head">
+        <h2>确认模拟预约</h2>
+        <button id="close-dialog" class="icon-button" aria-label="关闭">
+          ×
+        </button>
+      </div>
+      <p id="confirm-info" class="muted"></p>
+      <div id="confirm-items"></div>
+      <div id="confirm-total"></div>
+      <div class="dialog-actions">
+        <button class="outline" id="cancel-dialog">返回方案</button
+        ><button class="primary" id="commit">确认提交</button>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#182f32" />
+    <title>湖行 · 开发者监控</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/assets/monitor.css" />
+    <script defer src="/assets/monitor.js"></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <div class="brand">
+        <span class="mark">⌁</span>
+        <div><b>湖行</b><small>开发者监控</small></div>
+      </div>
+      <nav aria-label="监控导航">
+        <a href="#overview"><span aria-hidden="true">▦</span>运行总览</a
+        ><a href="#trips"><span aria-hidden="true">⇄</span>行程追踪</a
+        ><a href="#issues"><span aria-hidden="true">△</span>异常核对</a>
+      </nav>
+      <div class="local"><i></i>本机只读控制台</div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <p class="context">旅行预约服务 / 开发者监控</p>
+          <h1 id="heading">运行总览</h1>
+        </div>
+        <div class="tools">
+          <label><input type="checkbox" id="auto" checked />5 秒刷新</label
+          ><button id="refresh">刷新</button>
+        </div>
+      </header>
+      <p id="failure" role="alert" hidden></p>
+      <small id="stamp" role="status">正在读取业务库…</small>
+      <section id="overview">
+        <div id="metrics" class="metrics"></div>
+        <div class="panes">
+          <article class="box">
+            <div class="box-head">
+              <div>
+                <h2>规划与拒单趋势</h2>
+                <p>最近 24 个小时段 · 上海时间</p>
+              </div>
+            </div>
+            <div class="legend">
+              <span><i></i>生成报价</span
+              ><span><i class="orange"></i>供应方拒单</span>
+            </div>
+            <div id="chart"></div>
+          </article>
+          <article class="box">
+            <div class="box-head">
+              <div>
+                <h2>订单与日历</h2>
+                <p>当前业务库 · 按分项核对</p>
+              </div>
+            </div>
+            <div id="reconcile"></div>
+          </article>
+        </div>
+        <article class="box">
+          <div class="box-head">
+            <div>
+              <h2>分项供应方</h2>
+              <p>当前及之前 23 个小时段 · 查询 P95 仅计实际查询</p>
+            </div>
+          </div>
+          <div class="overflow">
+            <table>
+              <thead>
+                <tr>
+                  <th>供应方</th>
+                  <th>查询</th>
+                  <th>复用</th>
+                  <th>查询 P95</th>
+                  <th>预约成功 / 尝试</th>
+                  <th>拒单率</th>
+                </tr>
+              </thead>
+              <tbody id="providers"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+      <section id="list">
+        <article class="box">
+          <div class="box-head">
+            <div>
+              <h2 id="list-title">最近行程</h2>
+              <p id="list-help">点击行程号可展开执行记录和分项凭证。</p>
+            </div>
+            <a href="#trips" id="all">查看全部 →</a>
+          </div>
+          <div id="filters" class="filters" hidden>
+            <input
+              id="query"
+              type="search"
+              maxlength="100"
+              placeholder="查找行程号或预约凭证"
+              aria-label="查找行程号或预约凭证"
+            /><select id="status" aria-label="行程状态">
+              <option value="all">全部状态</option>
+              <option value="issue">存在异常</option>
+              <option value="complete">全部已订</option>
+              <option value="partial">已订部分</option>
+              <option value="quoted">已有报价</option>
+              <option value="unavailable">无可行方案</option>
+              <option value="declined">用户已放弃</option>
+            </select>
+          </div>
+          <div id="rows"></div>
+          <div id="paging" hidden>
+            <button id="prev">上一页</button><span id="page"></span
+            ><button id="next">下一页</button>
+          </div>
+        </article>
+      </section>
+      <section id="detail" hidden></section>
+    </main>
+  </body>
+</html>
