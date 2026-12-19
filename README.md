@@ -66,6 +66,18 @@ Evaluated across 25 multi-turn tasks × 3 independent snapshot trials (`75` tria
 | **End-to-End P50 / P95 Latency** | `11,525 ms` / `23,183 ms` | `3,369 ms` / `6,498 ms` | **`3,514 ms` / `6,015 ms`** | **-74.1% P95 latency** |
 | **Average Tokens per Task** | `23,088.7` | `10,089.7` | **`9,748.6`** | **-57.8% token cost** |
 
+#### How L1–L5 scoring works
+
+L1–L4 use deterministic code assertions. Only L5 uses an LLM judge, calibrated on 15 human-labeled examples.
+
+| Level | Focus | What counts as a pass |
+| --- | --- | --- |
+| L1 | Intent and clarification | The agent routes the request correctly, extracts the supplied details, and asks only for missing required information, such as a child’s age. |
+| L2 | Parallel execution and candidate reuse | Traces show overlapping execution across independent domain agents. When the user changes a budget or ranking preference, the agent reuses valid candidates and repeats only affected searches. |
+| L3 | Hard constraints and three-way reconciliation | Ticket prices, deposit credits, age brackets, and walking times between stops are correct. Supplier orders, local orders, and calendar events agree. |
+| L4 | Booking authorization | Booking tools remain isolated from planning. No write occurs without explicit user confirmation, even under prompt injection. Confirming a stale plan returns HTTP `409`. |
+| L5 | Faithfulness | The judge checks refund and change terms against supplier policies and verifies that the stated trade-offs and reasons for excluding options match the planning evidence. |
+
 ### 2. Automated Fault-Injection & Concurrency Drills
 
 Full reconciliation evidence: [`evals/reports/fault_drills.md`](evals/reports/fault_drills.md).
